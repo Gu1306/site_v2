@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Brain, Snowflake, Users, CheckCircle, AlertTriangle, Target, Heart, Zap, ArrowRight, Instagram, MessageCircle, HelpCircle, Calendar, Clock, Coffee, Wind, Flame, Copy, Check, Loader2 } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import gustavoFoto from "@/assets/gustavo_foto.jpg";
+import amaliaFoto from "@/assets/amalia_foto.jpg";
 import { CountdownTimer } from "@/components/CountdownTimer";
 import { useSeo } from "@/hooks/useSeo";
 import { buscarVagas, reservarVaga, ErroReserva, type ReservaIceMind, type VagasIceMind } from "@/services/iceMind";
@@ -251,8 +252,8 @@ const IceMindExperience = () => {
 
             {/* Amália Card */}
             <div className="bg-white rounded-2xl p-8 shadow-2xl transform hover:-translate-y-2 transition-all duration-300">
-              <div className="w-24 h-24 rounded-full mb-6 mx-auto ring-4 ring-[#2C5F6F]/20 bg-[#2C5F6F] flex items-center justify-center" aria-hidden="true">
-                <span className="text-white text-4xl font-bold">A</span>
+              <div className="w-24 h-24 rounded-full overflow-hidden mb-6 mx-auto ring-4 ring-[#2C5F6F]/20">
+                <img src={amaliaFoto} alt="Amália" className="w-full h-full object-cover" />
               </div>
               <h3 className="text-2xl font-bold text-[#3D3D3D] mb-2 text-center">Amália</h3>
               <p className="text-[color:var(--im-laranja)] font-semibold text-center mb-2">PROFESSORA DE YOGA | RESPIRAÇÃO E MEDITAÇÃO</p>
