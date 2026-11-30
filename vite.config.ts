@@ -8,7 +8,7 @@ export default defineConfig(({ mode }) => ({
   server: {
     host: "::",
     port: 8080,
-    proxy: { '/api/fortalecimento': 'http://localhost:3000' },
+    proxy: { '/api/fortalecimento': 'http://localhost:3000', '/api/ice-mind': 'http://localhost:3000' },
   },
   build: {
     rollupOptions: {

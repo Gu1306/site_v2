@@ -14,6 +14,7 @@ import { criarServicoAvaliacao, criarUploader } from './avaliacao-forca.mjs';
 import { criarServicoFechamento } from './fechamento.mjs';
 import { criarLeitorConteudo, criarServicoConteudo } from './conteudo.mjs';
 import { criarClienteAgenda, criarEnviadorWhatsapp, criarServicoApp, criarSessoes, LIMITES as LIMITES_APP } from './app-atleta.mjs';
+import { criarServicoIceMind } from './ice-mind.mjs';
 
 /*
  * Preview de link por rota.
@@ -49,6 +50,12 @@ const PREVIEWS = {
     descricao: 'Dois minutos para o professor montar a sua ficha e decidir com qual treino você começa.',
     imagem: '/og-fortalecimento.jpg',
     alt: 'Área de fortalecimento da CareFit Run Base',
+  },
+  '/ice-mind-experience': {
+    titulo: 'Ice Mind Experience — 13/12 na CareFit Run Base',
+    descricao: 'Domingo 13/12, 8h30: café da manhã, respiração e meditação com Gustavo Rosa e Amália, e dois minutos a 2 °C na banheira de gelo. 10 vagas, R$ 200. Reserve pelo Pix.',
+    imagem: '/og-ice-mind.jpg',
+    alt: 'Banheira de imersão em gelo da CareFit Run Base',
   },
   '/agendamento-fortalecimento': {
     titulo: 'Agendar aula de fortalecimento — CareFit Run Base',
@@ -153,7 +160,7 @@ export function manterCacheQuente(fechamento, intervaloMs = 10 * 60000, agendar 
   return temporizador;
 }
 
-export function createServer(env = process.env, service = createService(clickupClient(env.CLICKUP_API_TOKEN)), avaliacao = criarServicoAvaliacao(clickupClient(env.CLICKUP_API_TOKEN), criarUploader(env.CLICKUP_API_TOKEN)), fechamento = fechamentoPadrao(env), conversas = criarServicoConversas(criarLeitorConversas(env)), conteudo = criarServicoConteudo(criarLeitorConteudo(env)), app = criarServicoApp({ fechamento, api: clickupClient(env.CLICKUP_API_TOKEN), agenda: criarClienteAgenda(env), whatsapp: criarEnviadorWhatsapp(env) })) {
+export function createServer(env = process.env, service = createService(clickupClient(env.CLICKUP_API_TOKEN)), avaliacao = criarServicoAvaliacao(clickupClient(env.CLICKUP_API_TOKEN), criarUploader(env.CLICKUP_API_TOKEN)), fechamento = fechamentoPadrao(env), conversas = criarServicoConversas(criarLeitorConversas(env)), conteudo = criarServicoConteudo(criarLeitorConteudo(env)), app = criarServicoApp({ fechamento, api: clickupClient(env.CLICKUP_API_TOKEN), agenda: criarClienteAgenda(env), whatsapp: criarEnviadorWhatsapp(env) }), iceMind = env.CLICKUP_API_TOKEN ? criarServicoIceMind(clickupClient(env.CLICKUP_API_TOKEN)) : null) {
   const origin = env.PORTAL_ORIGIN || 'http://localhost:8080';
   // O mesmo endereço sem o www (carefitrunbase.com.br) abre a página, mas o login e as
   // reservas recusam o Origin diferente. Quem chega por ele vai para o oficial.
@@ -168,6 +175,9 @@ export function createServer(env = process.env, service = createService(clickupC
   const sign = x => createHmac('sha256', secret).update(x).digest('base64url');
   const cookie = (value, age) => `carefit_session=${value}; HttpOnly; SameSite=Strict; Path=/api; Max-Age=${age}${secure ? '; Secure' : ''}`;
   const attempts = new Map();
+  // Reservas do Ice Mind por endereço: a porta é pública, então um robô não pode
+  // encher a lista do ClickUp sozinho.
+  const reservasPorIp = new Map();
   // Sessão do ATLETA (/app): outro cookie, outra assinatura. Nunca abre os painéis da equipe.
   const sessoesAtleta = criarSessoes(secret);
   const cookieAtleta = (value, age) => `carefit_atleta=${value}; HttpOnly; SameSite=Strict; Path=/api/app; Max-Age=${age}${secure ? '; Secure' : ''}`;
@@ -242,6 +252,28 @@ export function createServer(env = process.env, service = createService(clickupC
        * `reserva` e `cancelar` são públicas de propósito: o link de cancelamento do
        * e-mail precisa funcionar sem login, e o token do link já é a autorização.
        */
+      /*
+       * Reserva do Ice Mind Experience: pública (quem reserva ainda não é atleta),
+       * sem login. Ler vagas é GET livre; reservar exige o Origin oficial, JSON e
+       * respeita um limite por endereço. O serviço só existe com o token do
+       * ClickUp; sem ele a página mostra o caminho do WhatsApp.
+       */
+      if (url.pathname.startsWith('/api/ice-mind/')) {
+        res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+        if (!iceMind) throw new PublicError('A reserva pela página está indisponível agora. Fale com a gente no WhatsApp.', 503);
+        const rota = url.pathname.slice('/api/ice-mind/'.length);
+        if (rota === 'vagas' && req.method === 'GET') return send(200, await iceMind.vagas());
+        if (rota === 'reservas' && req.method === 'POST') {
+          if (req.headers.origin !== origin || !req.headers['content-type']?.startsWith('application/json')) throw new PublicError('Reabra a página pelo endereço oficial.', 403);
+          const ip = ipDe(req); const agora = Date.now();
+          for (const [k, v] of reservasPorIp) if (v.until < agora) reservasPorIp.delete(k);
+          const limite = reservasPorIp.get(ip) || { count: 0, until: agora + 60 * 60000 };
+          if (limite.count >= 8) throw new PublicError('Muitas tentativas deste aparelho. Aguarde uma hora ou fale com a gente no WhatsApp.', 429);
+          limite.count++; reservasPorIp.set(ip, limite);
+          return send(201, await iceMind.reservar(await body(req, 5000)));
+        }
+        throw new PublicError('Página não encontrada.', 404);
+      }
       if (url.pathname.startsWith('/api/app/')) {
         res.setHeader('X-Robots-Tag', 'noindex, nofollow');
         res.setHeader('X-Frame-Options', 'DENY');
