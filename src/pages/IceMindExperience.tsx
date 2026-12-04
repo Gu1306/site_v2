@@ -1,6 +1,7 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Button } from "@/components/ui/button";
-import { Brain, Snowflake, Users, CheckCircle, AlertTriangle, Target, Heart, Zap, ArrowRight, Instagram, MessageCircle, HelpCircle, Calendar, Clock, Coffee, Wind, Flame, Copy, Check, Loader2 } from "lucide-react";
+import { Brain, Snowflake, Users, CheckCircle, AlertTriangle, Target, Heart, Zap, ArrowRight, Instagram, MessageCircle, HelpCircle, Calendar, Clock, Coffee, Wind, Flame, Copy, Check, Loader2, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import gustavoFoto from "@/assets/gustavo_foto.jpg";
 import amaliaFoto from "@/assets/amalia_foto.jpg";
@@ -42,6 +43,33 @@ const PROGRAMA = [
   { hora: "9h00", duracao: "50 min", titulo: "A aula e a respiração", icone: Brain, texto: "Gustavo explica o porquê: o que o frio faz no cérebro, os dois tipos de estresse e por que a curva da maratona e a do gelo têm o mesmo pico. Amália conduz a respiração e a meditação guiada que preparam a cabeça para o que vem.", tags: ["Ciência", "Respiração", "Meditação"] },
   { hora: "9h50", duracao: "50 min", titulo: "Preparo e imersão", icone: Snowflake, texto: "Respiração e apneia no piso de borracha, longe da banheira — as duas coisas nunca se misturam, e no dia a gente explica por quê. Depois, 2 minutos a 2 °C, um por vez: Gustavo guia e conta o tempo em voz alta.", tags: ["2 °C", "2 minutos", "Guiado"] },
   { hora: "10h40", duracao: "20 min", titulo: "Reaquecer e integrar", icone: Flame, texto: "Reaquecimento ativo, do jeito certo — o tremor faz parte do trabalho. E a roda de conversa, onde a experiência vira ferramenta para o km 32, para a reunião difícil, para a madrugada sem plano B.", tags: ["Reaquecimento", "Roda de conversa"] },
+];
+
+// ─────────────────────────────────────────────────────────────
+// GALERIA: fotos reais da turma de domingo, 18/01/2026 (data do
+// EXIF), feitas pelo @arduinofoto. Originais em
+// G:\Meu Drive\PROJETO CARE SPACE\Fotos\Fotos gerais\ICE MIND.
+// Cada foto tem duas versões em src/assets/ice-mind/: "-p" é a
+// miniatura 720x480 da grade (as verticais já vêm recortadas em
+// 3:2) e a sem sufixo é a inteira, que só carrega no ampliar.
+// Ninguém é identificado pelo nome no texto alternativo.
+// ─────────────────────────────────────────────────────────────
+const ARQUIVOS_GALERIA = import.meta.glob("/src/assets/ice-mind/*.webp", { eager: true, import: "default" }) as Record<string, string>;
+const fotoGaleria = (nome: string) => ARQUIVOS_GALERIA[`/src/assets/ice-mind/${nome}.webp`];
+
+const GALERIA = [
+  { foto: "01-banheira-guia", w: 1600, h: 1067, alt: "Condutor ao lado de um participante na banheira de gelo, que respira de olhos fechados" },
+  { foto: "02-aula-turma", w: 1600, h: 1067, alt: "Turma sentada no tatame durante a aula, com o condutor de pé explicando" },
+  { foto: "03-respiracao", w: 1067, h: 1600, alt: "Participantes sentados de olhos fechados durante a respiração guiada" },
+  { foto: "04-cafe", w: 1600, h: 1067, alt: "Mesa do café da manhã com pão de queijo, frutas e suco" },
+  { foto: "05-banheira-calma", w: 1067, h: 1600, alt: "Participante imerso até o peito na banheira de gelo, de olhos fechados" },
+  { foto: "06-quadro", w: 1600, h: 1067, alt: "Quadro branco com o título Ice Mind Experience e a curva do estresse desenhada à mão" },
+  { foto: "07-roda-conversa", w: 1600, h: 1067, alt: "Participantes sorrindo na roda de conversa" },
+  { foto: "08-banheira-olho-no-olho", w: 1600, h: 1067, alt: "Condutor fala com o participante dentro da banheira de gelo, olho no olho" },
+  { foto: "09-gelo-neon", w: 1067, h: 1600, alt: "Banheira com gelo e o logo da CareFit em neon na parede" },
+  { foto: "10-aula-quadro", w: 1067, h: 1600, alt: "Condutor explica no quadro branco durante a aula" },
+  { foto: "11-banheira-apoio", w: 1067, h: 1600, alt: "Participante na banheira de gelo, de olhos fechados, com a equipe ao lado" },
+  { foto: "12-roda-tatame", w: 1600, h: 1067, alt: "Duas pessoas sentadas no tatame durante a conversa da manhã" },
 ];
 
 const CONTRAINDICACOES = [
@@ -216,6 +244,24 @@ const IceMindExperience = () => {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Galeria: a turma de janeiro */}
+      <section aria-labelledby="galeria-titulo" className="py-20 md:py-32 bg-white">
+        <div className="container mx-auto px-6">
+          <div className="text-center mb-12 md:mb-16">
+            <h2 id="galeria-titulo" className="text-3xl md:text-5xl font-bold text-[#3D3D3D] mb-4">
+              Como foi a turma de <span className="text-[color:var(--im-laranja)]">janeiro.</span>
+            </h2>
+            <p className="text-xl text-[#3D3D3D]/80 max-w-3xl mx-auto">
+              Domingo, 18 de janeiro de 2026, aqui na CareFit: café, aula, respiração, a banheira de gelo e a roda de conversa.
+            </p>
+          </div>
+
+          <GaleriaIceMind />
+
+          <p className="text-center text-sm text-[#3D3D3D]/70 mt-6">Fotos: @arduinofoto · toque para ampliar</p>
         </div>
       </section>
 
@@ -591,6 +637,91 @@ const IceMindExperience = () => {
       </section>
     </div>;
 };
+
+/* ------------------------------------------------------------------
+ * Galeria: grade de miniaturas 3:2; tocar abre a foto inteira num
+ * diálogo do Radix (foco preso, Esc fecha), com anterior/próxima
+ * pelos botões ou pelas setas do teclado.
+ * ------------------------------------------------------------------ */
+function GaleriaIceMind() {
+  const [aberta, setAberta] = useState<number | null>(null);
+  const botoes = useRef<(HTMLButtonElement | null)[]>([]);
+  const ultima = useRef(0);
+  useEffect(() => { if (aberta !== null) ultima.current = aberta; }, [aberta]);
+  const total = GALERIA.length;
+  const passar = (passo: number) => setAberta(i => (i === null ? i : (i + passo + total) % total));
+  const atual = aberta === null ? null : GALERIA[aberta];
+
+  return (
+    <>
+      <ul className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-3 max-w-6xl mx-auto">
+        {GALERIA.map((f, i) => (
+          <li key={f.foto}>
+            <button
+              ref={el => { botoes.current[i] = el; }}
+              type="button"
+              onClick={() => setAberta(i)}
+              aria-label={`Ampliar foto ${i + 1} de ${total}: ${f.alt}`}
+              className="group block w-full overflow-hidden rounded-[5px] bg-gray-100 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[5px] focus-visible:outline-[#B45309]"
+            >
+              <img
+                src={fotoGaleria(`${f.foto}-p`)}
+                alt=""
+                width={720}
+                height={480}
+                loading="lazy"
+                decoding="async"
+                className="block w-full h-auto aspect-[3/2] object-cover transition-opacity duration-200 group-hover:opacity-90"
+              />
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <DialogPrimitive.Root open={aberta !== null} onOpenChange={aberto => { if (!aberto) setAberta(null); }}>
+        <DialogPrimitive.Portal>
+          <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/90" />
+          <DialogPrimitive.Content
+            onKeyDown={e => {
+              if (e.key === "ArrowRight") passar(1);
+              if (e.key === "ArrowLeft") passar(-1);
+            }}
+            onClick={e => { if (e.target === e.currentTarget) setAberta(null); }}
+            onCloseAutoFocus={e => { e.preventDefault(); botoes.current[ultima.current]?.focus(); }}
+            className="fixed inset-0 z-50 flex flex-col items-center justify-center p-4 md:p-10 focus:outline-none"
+          >
+            {atual && aberta !== null && (
+              <>
+                <DialogPrimitive.Title className="sr-only">Ice Mind de janeiro de 2026 · foto {aberta + 1} de {total}</DialogPrimitive.Title>
+                <DialogPrimitive.Description className="sr-only">{atual.alt}</DialogPrimitive.Description>
+                <img
+                  key={atual.foto}
+                  src={fotoGaleria(atual.foto)}
+                  alt={atual.alt}
+                  width={atual.w}
+                  height={atual.h}
+                  className="max-h-[78vh] md:max-h-[82vh] w-auto max-w-full h-auto object-contain rounded-[5px]"
+                />
+                <div className="mt-4 flex items-center gap-6 text-white">
+                  <button type="button" onClick={() => passar(-1)} aria-label="Foto anterior" className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#D4A656]">
+                    <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+                  </button>
+                  <span className="text-sm text-white/80 tabular-nums" aria-hidden="true">{aberta + 1} / {total}</span>
+                  <button type="button" onClick={() => passar(1)} aria-label="Próxima foto" className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#D4A656]">
+                    <ChevronRight className="w-5 h-5" aria-hidden="true" />
+                  </button>
+                </div>
+                <DialogPrimitive.Close aria-label="Fechar" className="absolute top-4 right-4 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#D4A656]">
+                  <X className="w-5 h-5" aria-hidden="true" />
+                </DialogPrimitive.Close>
+              </>
+            )}
+          </DialogPrimitive.Content>
+        </DialogPrimitive.Portal>
+      </DialogPrimitive.Root>
+    </>
+  );
+}
 
 /* ------------------------------------------------------------------
  * Reserva com vagas reais: lê a contagem no servidor, grava a reserva
