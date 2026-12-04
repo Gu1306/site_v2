@@ -5,6 +5,7 @@ import fortalecimento from "@/assets/treino_funcional.jpg";
 import recovery from "@/assets/recovery_atletas.jpg";
 import comunidade from "@/assets/maratona_grupo.jpg";
 import fisio from "@/assets/sala-fisioterapia.jpg";
+import gelo from "@/assets/banheira_imersao.jpg";
 
 /**
  * Página de links para a bio do Instagram (o link da bio no computador só
@@ -28,7 +29,18 @@ export interface Item {
   externo?: boolean;
 }
 
-const DESTAQUES: Item[] = [
+// Ice Mind de 13/12/2026: entra no topo enquanto a turma existe e some sozinho
+// quando ela termina (a campanha dos posts manda para "link na bio").
+const ICE_MIND_ATE = new Date("2026-12-13T11:30:00-03:00");
+const ICE_MIND: Item = {
+  titulo: "Ice Mind Experience · dom 13/12",
+  sub: "Respiração, meditação e 2 min a 2 °C · reserve aqui",
+  href: "/ice-mind-experience",
+  imagem: gelo,
+  pos: "center",
+};
+
+const DESTAQUES_FIXOS: Item[] = [
   {
     titulo: "Agendar pelo WhatsApp",
     sub: "Fale direto com a equipe e marque sua 1ª sessão",
@@ -73,6 +85,8 @@ const DESTAQUES: Item[] = [
     pos: "center 60%",
   },
 ];
+
+const DESTAQUES: Item[] = Date.now() < ICE_MIND_ATE.getTime() ? [ICE_MIND, ...DESTAQUES_FIXOS] : DESTAQUES_FIXOS;
 
 const EXPLORAR: Item[] = [
   { titulo: "Conheça o espaço", sub: "Por dentro da base, em Ribeirão Preto", href: "/espaco", imagem: espaco, pos: "center" },
