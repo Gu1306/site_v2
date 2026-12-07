@@ -98,7 +98,7 @@ const IceMindExperience = () => {
     titulo: "Ice Mind Experience — 13/12 na CareFit Run Base | Ribeirão Preto",
     descricao: "Domingo 13/12, 8h30: café da manhã, respiração e meditação com Gustavo Rosa e Amália, e dois minutos a 2 °C na banheira de gelo. 10 vagas, R$ 200, reserva pelo Pix.",
     caminho: "/ice-mind-experience",
-    imagem: "https://www.carefitrunbase.com.br/og-ice-mind.jpg",
+    imagem: "https://www.carefitrunbase.com.br/og-ice-mind-v2.jpg",
   });
 
   // Carrega o script do Instagram para embeds
