@@ -35,6 +35,8 @@ const linkWhatsapp = (texto: string) => `https://api.whatsapp.com/send?phone=${W
 const WHATSAPP_LISTA_ESPERA = linkWhatsapp("Olá! Quero entrar na lista de espera do Ice Mind Experience.");
 const WHATSAPP_VAGA = linkWhatsapp("Olá! Quero reservar uma vaga no Ice Mind Experience de domingo, 13/12.");
 const WHATSAPP_DUVIDA = linkWhatsapp("Olá! Quero mais informações sobre o Ice Mind Experience de 13/12.");
+// Reels do Gustavo na banheira (02/09/2026). Incorporado SEM legenda: ela fala da turma de setembro.
+const VIDEO_GELO = "https://www.instagram.com/reel/DcyIZzQS0tR/";
 
 const formatarCnpj = (chave: string) => chave.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5");
 
@@ -207,6 +209,42 @@ const IceMindExperience = () => {
         <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 animate-bounce hidden md:flex">
           <div className="w-8 h-12 border-2 border-white/30 rounded-full flex items-start justify-center p-2">
             <div className="w-1 h-3 bg-white/50 rounded-full" />
+          </div>
+        </div>
+      </section>
+
+      {/* Vídeo: o Gustavo na banheira (Reels de 02/09/2026, sem a legenda, que fala da turma de setembro) */}
+      <section aria-labelledby="video-gelo-titulo" className="py-20 md:py-32 bg-white">
+        <div className="container mx-auto px-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-center max-w-5xl mx-auto">
+            <div className="text-center md:text-left">
+              <h2 id="video-gelo-titulo" className="text-3xl md:text-5xl font-bold text-[#3D3D3D] mb-6">
+                Veja como é <span className="text-[color:var(--im-laranja)]">dentro da água.</span>
+              </h2>
+              <p className="text-xl text-[#3D3D3D]/80 mb-4">
+                No vídeo, o Gustavo fica dois minutos e meio na água a 1 °C.
+              </p>
+              <p className="text-lg text-[#3D3D3D]/80">
+                Na sua vez são dois minutos a 2 °C, com ele do lado contando o tempo em voz alta. Você não entra sozinho, nunca.
+              </p>
+            </div>
+            <div className="bg-white rounded-2xl shadow-lg overflow-hidden w-full max-w-sm mx-auto">
+              <blockquote className="instagram-media w-full" data-instgrm-permalink={VIDEO_GELO} data-instgrm-version="14" style={{
+                background: '#FFF',
+                border: 0,
+                borderRadius: '16px',
+                margin: 0,
+                maxWidth: '100%',
+                minWidth: '280px',
+                padding: 0,
+                width: '100%'
+              }}>
+                <a href={VIDEO_GELO} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center p-8 text-[#2C5F6F] hover:text-[color:var(--im-laranja)] transition-colors">
+                  <Instagram className="w-8 h-8 mr-2" />
+                  Ver o vídeo no Instagram
+                </a>
+              </blockquote>
+            </div>
           </div>
         </div>
       </section>
