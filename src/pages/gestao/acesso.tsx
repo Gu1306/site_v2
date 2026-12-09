@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { BarChart3, Calculator, CalendarDays, Dumbbell, Gauge, HandCoins, Home, Inbox, ListChecks, LogOut, Megaphone, Users } from 'lucide-react';
+import { BarChart3, Calculator, CalendarDays, Clapperboard, Dumbbell, Gauge, HandCoins, Home, Inbox, ListChecks, LogOut, Megaphone, Users } from 'lucide-react';
 import './gestao.css';
 
 // Mesmo login e mesmo cookie dos painéis de fortalecimento e avaliação de força.
@@ -81,6 +81,7 @@ export const AREAS: AreaMenu[] = [
   { chave: 'tarefas', para: '#', titulo: 'Tarefas', icone: ListChecks, breve: true },
   { chave: 'agenda', para: '#', titulo: 'Agenda', icone: CalendarDays, breve: true },
   { chave: 'conteudo', para: '/gestao/conteudo', titulo: 'Conteúdo', icone: Megaphone, soFinanceiro: true },
+  { chave: 'roteiros', para: '/gestao/roteiros', titulo: 'Roteiros', icone: Clapperboard, soFinanceiro: true },
   { chave: 'atletas', para: '#', titulo: 'Atletas', icone: Users, breve: true },
 ];
 

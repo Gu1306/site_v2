@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { BarChart3, Calculator, CalendarDays, Dumbbell, Gauge, HandCoins, Inbox, ListChecks, Megaphone, Users } from 'lucide-react';
+import { BarChart3, Calculator, CalendarDays, Clapperboard, Dumbbell, Gauge, HandCoins, Inbox, ListChecks, Megaphone, Users } from 'lucide-react';
 import { Carregando, TelaLogin, Topo, useSessaoGestao } from './acesso';
 import fotoEspaco from '@/assets/espaco-1.jpg';
 
@@ -16,6 +16,7 @@ const MODULOS = [
   { chave: 'tarefas', icone: ListChecks, rotulo: 'EM BREVE', titulo: 'Tarefas', texto: 'A semana da equipe em colunas, lida do ClickUp.', breve: true },
   { chave: 'agenda', icone: CalendarDays, rotulo: 'EM BREVE', titulo: 'Agenda', texto: 'As agendas dos fisios, da turma e da yoga num calendário só.', breve: true },
   { chave: 'conteudo', para: '/gestao/conteudo', icone: Megaphone, rotulo: 'MARKETING', titulo: 'Conteúdo', texto: 'As duas próximas semanas de posts: o que está agendado no Instagram, no Facebook e no TikTok, e o que já saiu.', acao: 'ABRIR CONTEÚDO', soFinanceiro: true },
+  { chave: 'roteiros', para: '/gestao/roteiros', icone: Clapperboard, rotulo: 'GRAVAÇÃO', titulo: 'Roteiros', texto: 'O que gravar: o roteiro pronto de cada vídeo, quem grava e o que falta resolver antes de ligar a câmera.', acao: 'ABRIR ROTEIROS', soFinanceiro: true },
   { chave: 'atletas', icone: Users, rotulo: 'EM BREVE', titulo: 'Atletas', texto: 'Quem treinou na semana, pelo Strava, e quem esfriou.', breve: true },
 ];
 

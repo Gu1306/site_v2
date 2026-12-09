@@ -13,6 +13,9 @@ import { criarLeitorAgenda } from './agenda.mjs';
 import { criarServicoAvaliacao, criarUploader } from './avaliacao-forca.mjs';
 import { criarServicoFechamento } from './fechamento.mjs';
 import { criarLeitorConteudo, criarServicoConteudo } from './conteudo.mjs';
+import { criarServicoRoteiros } from './roteiros.mjs';
+// Roteiros de gravação: arquivos do próprio repositório, lidos uma vez.
+const roteiros = criarServicoRoteiros();
 import { criarClienteAgenda, criarEnviadorWhatsapp, criarServicoApp, criarSessoes, LIMITES as LIMITES_APP } from './app-atleta.mjs';
 import { criarServicoIceMind } from './ice-mind.mjs';
 
@@ -336,6 +339,7 @@ export function createServer(env = process.env, service = createService(clickupC
             return send(200, { hoje, atualizadoEm: new Date(lidoEm).toISOString(), carteira: montarCarteira(atletas, hoje), whatsapp, whatsappErro });
           }
           if (route === 'conteudo' && req.method === 'GET') return send(200, await conteudo.painel(url.searchParams.get('atualizar') === '1'));
+          if (route === 'roteiros' && req.method === 'GET') return send(200, roteiros.painel());
           if (route === 'equipe' && req.method === 'GET') {
             const hoje = dayOf(Date.now());
             const mes = validarMes(url.searchParams.get('mes') || '', hoje);
