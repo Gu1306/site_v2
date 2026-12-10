@@ -34,7 +34,7 @@ export interface Item {
 const ICE_MIND_ATE = new Date("2026-12-13T11:30:00-03:00");
 const ICE_MIND: Item = {
   titulo: "Ice Mind Experience · dom 13/12",
-  sub: "Respiração, meditação e 2 min a 2 °C · reserve aqui",
+  sub: "Só 5 vagas · respiração, meditação e 2 min a 2 °C",
   href: "/ice-mind-experience",
   imagem: gelo,
   pos: "center",

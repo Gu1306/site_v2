@@ -22,11 +22,11 @@ const EVENTO = {
   data: new Date("2026-12-13T08:30:00-03:00"),
   dataUltima: new Date("2026-12-13T11:30:00-03:00"),
   dataLabel: "Domingo, 13 de dezembro de 2026",
-  chamadaDia: "Turma única, 10 vagas",
+  chamadaDia: "Turma reduzida: só 5 vagas",
   horario: "8h30 às 11h",
-  vagas: "10 vagas",
+  vagas: "Só 5 vagas",
   preco: "R$ 200",
-  capacidade: 10,
+  capacidade: 5,
   inclui: ["Café da manhã", "Vivência de 2 horas", "Imersão guiada: 2 minutos a 2 °C"],
 };
 
@@ -94,9 +94,24 @@ const IceMindExperience = () => {
   const eventDate = EVENTO.data;
   const turmaAberta = EVENTO.dataUltima.getTime() > Date.now();
 
+  // Selo do topo com a contagem real: "Só 5 vagas" enquanto ninguém reservou,
+  // "Restam N vagas" depois da primeira reserva.
+  const [vagasTopo, setVagasTopo] = useState<VagasIceMind | null>(null);
+  useEffect(() => {
+    if (!turmaAberta) return;
+    let vivo = true;
+    buscarVagas().then(v => { if (vivo) setVagasTopo(v); }).catch(() => {});
+    return () => { vivo = false; };
+  }, [turmaAberta]);
+  const seloVagas = !vagasTopo || !vagasTopo.aberto || vagasTopo.restantes >= vagasTopo.capacidade
+    ? EVENTO.vagas
+    : vagasTopo.restantes === 0 ? "Vagas esgotadas"
+    : vagasTopo.restantes === 1 ? "Resta 1 vaga"
+    : `Restam ${vagasTopo.restantes} vagas`;
+
   useSeo({
     titulo: "Ice Mind Experience — 13/12 na CareFit Run Base | Ribeirão Preto",
-    descricao: "Domingo 13/12, 8h30: café da manhã, respiração e meditação com Gustavo Rosa e Amália, e dois minutos a 2 °C na banheira de gelo. 10 vagas, R$ 200, reserva pelo Pix.",
+    descricao: "Domingo 13/12, 8h30: café da manhã, respiração e meditação com Gustavo Rosa e Amália, e dois minutos a 2 °C na banheira de gelo. Só 5 vagas, R$ 200, reserva pelo Pix.",
     caminho: "/ice-mind-experience",
     imagem: "https://www.carefitrunbase.com.br/og-ice-mind-v2.jpg",
   });
@@ -173,9 +188,9 @@ const IceMindExperience = () => {
                 <Clock className="w-4 h-4 md:w-5 md:h-5 text-[color:var(--im-laranja)]" />
                 <span className="text-white text-sm md:text-base font-medium">{EVENTO.horario}</span>
               </div>
-              <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-2">
-                <Users className="w-4 h-4 md:w-5 md:h-5 text-[color:var(--im-laranja)]" />
-                <span className="text-white text-sm md:text-base font-medium">{EVENTO.vagas}</span>
+              <div className="flex items-center gap-2 bg-[#B45309] rounded-full px-4 py-2 shadow-lg shadow-[#E8933D]/30">
+                <Users className="w-4 h-4 md:w-5 md:h-5 text-white" />
+                <span className="text-white text-sm md:text-base font-bold">{turmaAberta ? seloVagas : EVENTO.vagas}</span>
               </div>
             </div>
 
@@ -526,7 +541,7 @@ const IceMindExperience = () => {
                   ["O que está incluído nos R$ 200?", "Café da manhã na chegada, a vivência completa de 2 horas (aula, respiração e meditação guiada), a imersão de 2 minutos a 2 °C com supervisão o tempo todo, toalhas e chá quente para o reaquecimento. Você só traz uma troca de roupa seca."],
                   ["Como funciona o pagamento?", "Você reserva a vaga aqui na página e recebe um código. A vaga fica guardada por 24 horas: nesse prazo você faz o Pix de R$ 200 para o CNPJ da CareFit (o código Pix já vem com o valor preenchido) e manda o comprovante no nosso WhatsApp. A gente confirma por lá e envia as orientações do dia. Se o Pix não chegar em 24 horas, a vaga volta a ficar disponível."],
                   ["O que eu preciso levar no dia?", "Só uma troca de roupa seca. O restante a gente cuida: toalhas, estrutura, chás e um café da manhã especial para todos os participantes."],
-                  ["Qual é a política de cancelamento/reembolso?", "Como é um evento pequeno e exclusivo (até 10 participantes), conseguimos cancelar e reembolsar integralmente pedidos feitos com até 3 dias de antecedência. Com menos de 3 dias, não temos tempo hábil para repor a vaga — nesse caso, fazemos reembolso de 25% do valor."],
+                  ["Qual é a política de cancelamento/reembolso?", "Como é um evento pequeno e exclusivo (até 5 participantes), conseguimos cancelar e reembolsar integralmente pedidos feitos com até 3 dias de antecedência. Com menos de 3 dias, não temos tempo hábil para repor a vaga — nesse caso, fazemos reembolso de 25% do valor."],
                   ["Existem contraindicações médicas?", `Existem, sim, e a lista é objetiva. Não entra na água quem tem ${CONTRAINDICACOES.join(", ")}. Se for o seu caso, fale com a gente antes — você faz a aula inteira, sem a água. A triagem também acontece no dia, antes de qualquer pessoa entrar.`],
                   ["Por que 2 minutos a 2°C, e não 10 minutos numa água mais amena?", "Porque o objetivo aqui não é recuperação muscular. Se fosse, o protocolo seria outro: água entre 9°C e 12°C por 10 a 15 minutos. A gente quer o pico do estímulo, não o volume — e no gelo esse pico chega já no primeiro segundo. São protocolos diferentes porque são objetivos diferentes. E justamente por 2°C ser mais frio que a maioria dos protocolos estudados, triagem e supervisão aqui não são formalidade: ninguém entra sozinho, nunca."],
                 ].map(([pergunta, resposta], i, lista) => (
@@ -629,7 +644,7 @@ const IceMindExperience = () => {
             ) : (
               <div className="bg-white rounded-2xl shadow-xl p-8 md:p-12 text-center">
                 <p className="text-lg text-[#3D3D3D]/80 mb-8 max-w-xl mx-auto">
-                  As turmas do Ice Mind são pequenas — no máximo 10 pessoas — e costumam encher rápido.
+                  As turmas do Ice Mind são pequenas e costumam encher rápido.
                   Quem está na lista de espera recebe a data e o link de inscrição antes de todo mundo.
                 </p>
                 <Button size="lg" className="bg-green-700 hover:bg-green-800 text-white px-8 py-6 rounded-full font-semibold shadow-lg transition-all hover:scale-105" asChild>
@@ -833,7 +848,7 @@ function Reserva() {
   if (estado.fase === "esgotado") {
     return (
       <div className="bg-white rounded-2xl shadow-xl p-8 md:p-12 text-center">
-        <p className="text-sm font-semibold uppercase tracking-wider text-[color:var(--im-laranja)] mb-3">As 10 vagas estão reservadas</p>
+        <p className="text-sm font-semibold uppercase tracking-wider text-[color:var(--im-laranja)] mb-3">As {EVENTO.capacidade} vagas estão reservadas</p>
         <p className="text-lg text-[#3D3D3D]/80 mb-8 max-w-xl mx-auto">
           Reserva sem Pix dura 24 horas. Se alguém desistir, a vaga volta para cá — e quem está na lista
           de espera é avisado primeiro.
