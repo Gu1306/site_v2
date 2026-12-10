@@ -7,7 +7,8 @@ import { PublicError } from './fortalecimento.mjs';
 export const ICE_MIND = {
   // Lista "Ice Mind Experience — 13/12/2026 — Inscrições" (pasta Marketing).
   lista: '1400420000017100',
-  capacidade: 10,
+  // Turma reduzida a 5 em 10/12/2026 (pedido do Gustavo). Subir o número reabre vagas.
+  capacidade: 5,
   // A reserva sem Pix guarda a vaga por 24 h. Depois disso ela deixa de contar e a
   // vaga volta para o site sozinha; a tarefa continua no ClickUp até alguém apagar.
   reservaValeMs: 24 * 3600 * 1000,
@@ -136,7 +137,7 @@ export function criarServicoIceMind(api, { agora = () => Date.now(), regras = IC
       // A mesma pessoa clicando de novo recebe a mesma reserva, não uma segunda vaga.
       const repetida = ocupadas.find(t => telefoneDe(t) === dados.telefone.digitos);
       if (repetida) { const codigo = codigoDe(repetida) || gerarCodigo(new Set(), aleatorio); return resposta(codigo, restantes, true); }
-      if (restantes <= 0) throw new PublicError('As 10 vagas estão reservadas. Entre na lista de espera pelo WhatsApp: se alguém desistir, você é avisado primeiro.', 409);
+      if (restantes <= 0) throw new PublicError(`As ${regras.capacidade} vagas estão reservadas. Entre na lista de espera pelo WhatsApp: se alguém desistir, você é avisado primeiro.`, 409);
       const codigo = gerarCodigo(new Set(todas.map(codigoDe).filter(Boolean)), aleatorio);
       const quando = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }).format(new Date(agora()));
       const descricao = [

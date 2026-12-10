@@ -51,7 +51,7 @@ test('pendente há mais de 24 h deixa de ocupar vaga; confirmada e concluída oc
   assert.equal(r.expiradas.length, 1);
   assert.equal(r.confirmadas, 2);
   assert.equal(r.aguardando, 1);
-  assert.equal(r.restantes, 7);
+  assert.equal(r.restantes, ICE_MIND.capacidade - 3);
 });
 
 function apiFalsa(iniciais = []) {
@@ -71,7 +71,7 @@ test('reservar cria a tarefa, devolve código e Pix, e a mesma pessoa não ocupa
   const servico = criarServicoIceMind(api, { agora: () => AGORA, aleatorio: () => Buffer.from([0, 1, 2, 3]) });
   const r = await servico.reservar(entrada);
   assert.equal(r.codigo, 'IMABCD');
-  assert.equal(r.restantes, 9);
+  assert.equal(r.restantes, ICE_MIND.capacidade - 1);
   assert.equal(r.repetida, false);
   assert.match(r.pix.copiaECola, /ICEMINDIMABCD/);
   assert.equal(estado.criadas[0].name, 'Maria Souza — IMABCD');
@@ -83,8 +83,8 @@ test('reservar cria a tarefa, devolve código e Pix, e a mesma pessoa não ocupa
   assert.equal(estado.criadas.length, 1);
 });
 
-test('com as 10 vagas ocupadas a reserva é recusada com 409', async () => {
-  const cheias = Array.from({ length: 10 }, (_, i) => tarefa({ id: 'c' + i, name: `Pessoa ${i} — IMAAA${i}`, text_content: `WhatsApp: +55 16 9000${i} 0000`, status: { status: 'em progresso', type: 'custom' } }));
+test('com todas as vagas ocupadas a reserva é recusada com 409', async () => {
+  const cheias = Array.from({ length: ICE_MIND.capacidade }, (_, i) => tarefa({ id: 'c' + i, name: `Pessoa ${i} — IMAAA${i}`, text_content: `WhatsApp: +55 16 9000${i} 0000`, status: { status: 'em progresso', type: 'custom' } }));
   const servico = criarServicoIceMind(apiFalsa(cheias).api, { agora: () => AGORA });
   assert.equal((await servico.vagas()).restantes, 0);
   await assert.rejects(servico.reservar(entrada), e => e.status === 409 && /lista de espera/.test(e.message));
@@ -118,7 +118,7 @@ test('GET /api/ice-mind/vagas é público e POST exige Origin oficial com JSON',
   await comServidor(servico, async url => {
     const vagas = await fetch(url + '/api/ice-mind/vagas');
     assert.equal(vagas.status, 200);
-    assert.equal((await vagas.json()).restantes, 10);
+    assert.equal((await vagas.json()).restantes, ICE_MIND.capacidade);
     const semOrigin = await fetch(url + '/api/ice-mind/reservas', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entrada) });
     assert.equal(semOrigin.status, 403);
     const ok = await fetch(url + '/api/ice-mind/reservas', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: base.PORTAL_ORIGIN }, body: JSON.stringify(entrada) });
@@ -126,7 +126,7 @@ test('GET /api/ice-mind/vagas é público e POST exige Origin oficial com JSON',
     const corpo = await ok.json();
     assert.equal(corpo.codigo, 'IMABCD');
     assert.equal(corpo.pix.chave, '51709083000123');
-    assert.equal((await (await fetch(url + '/api/ice-mind/vagas')).json()).restantes, 9);
+    assert.equal((await (await fetch(url + '/api/ice-mind/vagas')).json()).restantes, ICE_MIND.capacidade - 1);
   });
 });
 
