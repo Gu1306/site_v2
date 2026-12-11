@@ -12,7 +12,12 @@ export const ICE_MIND = {
   // A reserva sem Pix guarda a vaga por 24 h. Depois disso ela deixa de contar e a
   // vaga volta para o site sozinha; a tarefa continua no ClickUp até alguém apagar.
   reservaValeMs: 24 * 3600 * 1000,
-  valor: 200,
+  // Desde 11/12/2026 o valor é R$ 165 para todo mundo: o cupom JUVI (de R$ 200 por
+  // R$ 165, criado para a Juliana Vinha) passou a ser aplicado automaticamente pela
+  // página, sem ninguém digitar nada (pedido do Gustavo). `valorCheio` é só o texto riscado.
+  valor: 165,
+  valorCheio: 200,
+  cupom: 'JUVI',
   pix: { chave: '51709083000123', titular: 'CAREFIT CLUB LTDA', cidade: 'RIBEIRAO PRETO' },
   // Depois deste horário a página deixa de reservar e volta para a lista de espera.
   encerraEm: Date.parse('2026-12-13T08:30:00-03:00'),
@@ -148,7 +153,7 @@ export function criarServicoIceMind(api, { agora = () => Date.now(), regras = IC
         `- E-mail: ${dados.email}`,
         `- Atleta CareFit: ${dados.atletaCarefit ? 'sim' : 'não'}`,
         `- Leu as contraindicações: sim (${quando})`,
-        `- Pix esperado: R$ ${regras.valor},00 · identificador ICEMIND${codigo}`,
+        `- Pix esperado: R$ ${regras.valor},00 · identificador ICEMIND${codigo}${regras.cupom ? ` · cupom ${regras.cupom} aplicado automaticamente (de R$ ${regras.valorCheio},00)` : ''}`,
         ``,
         `Quando o Pix chegar, mover para **em progresso** (vaga confirmada). Se não pagar em 24 h, a vaga volta para o site sozinha; apagar a tarefa ou marcar a tag "cancelado".`,
       ].join('\n');

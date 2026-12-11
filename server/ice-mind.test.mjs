@@ -74,6 +74,10 @@ test('reservar cria a tarefa, devolve código e Pix, e a mesma pessoa não ocupa
   assert.equal(r.restantes, ICE_MIND.capacidade - 1);
   assert.equal(r.repetida, false);
   assert.match(r.pix.copiaECola, /ICEMINDIMABCD/);
+  // Desde 11/12/2026 o Pix sai com R$ 165 para todo mundo (cupom JUVI aplicado automaticamente).
+  assert.equal(r.valor, 165);
+  assert.match(r.pix.copiaECola, /5406165\.00/);
+  assert.match(estado.criadas[0].markdown_content, /Pix esperado: R\$ 165,00 .* cupom JUVI aplicado automaticamente/);
   assert.equal(estado.criadas[0].name, 'Maria Souza — IMABCD');
   assert.equal(estado.criadas[0].status, 'pendente');
   assert.match(estado.criadas[0].markdown_content, /\+55 16 98888 7777/);

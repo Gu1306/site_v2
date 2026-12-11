@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Button } from "@/components/ui/button";
-import { Brain, Snowflake, Users, CheckCircle, AlertTriangle, Target, Heart, Zap, ArrowRight, Instagram, MessageCircle, HelpCircle, Calendar, Clock, Coffee, Wind, Flame, Copy, Check, Loader2, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Brain, Snowflake, Users, CheckCircle, AlertTriangle, Target, Heart, Zap, ArrowRight, Instagram, MessageCircle, HelpCircle, Calendar, Clock, Coffee, Wind, Flame, Copy, Check, Loader2, ChevronLeft, ChevronRight, X, Tag } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import gustavoFoto from "@/assets/gustavo_foto.jpg";
 import amaliaFoto from "@/assets/amalia_foto.jpg";
@@ -25,7 +25,11 @@ const EVENTO = {
   chamadaDia: "Turma reduzida: só 5 vagas",
   horario: "8h30 às 11h",
   vagas: "Só 5 vagas",
-  preco: "R$ 200",
+  // Desde 11/12/2026 o cupom JUVI (de R$ 200 por R$ 165) vale para todo mundo e já vem
+  // aplicado: a página mostra o valor cheio riscado e o Pix sai com R$ 165 (server/ice-mind.mjs).
+  preco: "R$ 165",
+  precoCheio: "R$ 200",
+  cupom: "Cupom JUVI aplicado automaticamente",
   capacidade: 5,
   inclui: ["Café da manhã", "Vivência de 2 horas", "Imersão guiada: 2 minutos a 2 °C"],
 };
@@ -111,7 +115,7 @@ const IceMindExperience = () => {
 
   useSeo({
     titulo: "Ice Mind Experience — 13/12 na CareFit Run Base | Ribeirão Preto",
-    descricao: "Domingo 13/12, 8h30: café da manhã, respiração e meditação com Gustavo Rosa e Amália, e dois minutos a 2 °C na banheira de gelo. Só 5 vagas, R$ 200, reserva pelo Pix.",
+    descricao: "Domingo 13/12, 8h30: café da manhã, respiração e meditação com Gustavo Rosa e Amália, e dois minutos a 2 °C na banheira de gelo. Só 5 vagas, R$ 165 com o cupom JUVI aplicado automaticamente, reserva pelo Pix.",
     caminho: "/ice-mind-experience",
     imagem: "https://www.carefitrunbase.com.br/og-ice-mind-v2.jpg",
   });
@@ -206,7 +210,12 @@ const IceMindExperience = () => {
               }}>RESERVAR MINHA VAGA POR {EVENTO.preco}<ArrowRight className="ml-2 h-4 w-4 md:h-5 md:w-5" />
                 </a>
               </Button>
-              <p className="mt-4 text-white/80 text-sm md:text-base">
+              <p className="mt-4 inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full bg-white/15 backdrop-blur-sm px-4 py-2 text-sm md:text-base text-white">
+                <Tag className="w-4 h-4 text-[color:var(--im-laranja)]" aria-hidden="true" />
+                <span className="font-bold">{EVENTO.cupom}</span>
+                <span className="text-white/80">de <s>{EVENTO.precoCheio}</s> por {EVENTO.preco}</span>
+              </p>
+              <p className="mt-3 text-white/80 text-sm md:text-base">
                 {EVENTO.inclui.join(" · ")}
               </p>
               </>
@@ -538,8 +547,9 @@ const IceMindExperience = () => {
                 {[
                   ["Preciso ter alguma experiência prévia com imersão no gelo?", "Não precisa. A experiência é guiada do começo ao fim, com orientação de respiração, preparação mental e acompanhamento dentro e fora do gelo. Você vai fazer no seu ritmo, com segurança e suporte total da equipe."],
                   ["E se eu não aguentar o frio?", "Tudo bem — e isso faz parte do processo. Aqui, o objetivo não é \"provar resistência\" nem \"aguentar 2 minutos a 2°C\". O foco é viver, de forma voluntária e segura, um desconforto controlado para observar como corpo e mente reagem (respiração, ansiedade, pensamentos, impulsos) e aprender estratégias para levar essa autorregulação para o dia a dia. Você pode sair quando quiser, e ainda assim a experiência continua completa."],
-                  ["O que está incluído nos R$ 200?", "Café da manhã na chegada, a vivência completa de 2 horas (aula, respiração e meditação guiada), a imersão de 2 minutos a 2 °C com supervisão o tempo todo, toalhas e chá quente para o reaquecimento. Você só traz uma troca de roupa seca."],
-                  ["Como funciona o pagamento?", "Você reserva a vaga aqui na página e recebe um código. A vaga fica guardada por 24 horas: nesse prazo você faz o Pix de R$ 200 para o CNPJ da CareFit (o código Pix já vem com o valor preenchido) e manda o comprovante no nosso WhatsApp. A gente confirma por lá e envia as orientações do dia. Se o Pix não chegar em 24 horas, a vaga volta a ficar disponível."],
+                  ["O que está incluído nos R$ 165?", "Café da manhã na chegada, a vivência completa de 2 horas (aula, respiração e meditação guiada), a imersão de 2 minutos a 2 °C com supervisão o tempo todo, toalhas e chá quente para o reaquecimento. Você só traz uma troca de roupa seca."],
+                  ["Preciso digitar o cupom JUVI?", "Não. O cupom JUVI (de R$ 200 por R$ 165) já está aplicado automaticamente para todo mundo que reserva pela página: o Pix sai direto com R$ 165."],
+                  ["Como funciona o pagamento?", "Você reserva a vaga aqui na página e recebe um código. A vaga fica guardada por 24 horas: nesse prazo você faz o Pix de R$ 165 para o CNPJ da CareFit (o código Pix já vem com o valor preenchido e o cupom JUVI aplicado) e manda o comprovante no nosso WhatsApp. A gente confirma por lá e envia as orientações do dia. Se o Pix não chegar em 24 horas, a vaga volta a ficar disponível."],
                   ["O que eu preciso levar no dia?", "Só uma troca de roupa seca. O restante a gente cuida: toalhas, estrutura, chás e um café da manhã especial para todos os participantes."],
                   ["Qual é a política de cancelamento/reembolso?", "Como é um evento pequeno e exclusivo (até 5 participantes), conseguimos cancelar e reembolsar integralmente pedidos feitos com até 3 dias de antecedência. Com menos de 3 dias, não temos tempo hábil para repor a vaga — nesse caso, fazemos reembolso de 25% do valor."],
                   ["Existem contraindicações médicas?", `Existem, sim, e a lista é objetiva. Não entra na água quem tem ${CONTRAINDICACOES.join(", ")}. Se for o seu caso, fale com a gente antes — você faz a aula inteira, sem a água. A triagem também acontece no dia, antes de qualquer pessoa entrar.`],
@@ -633,7 +643,11 @@ const IceMindExperience = () => {
               <div className="bg-[#1E4A58] rounded-2xl p-6 md:p-8 mb-8 text-center shadow-lg">
                 <p className="text-white/70 text-sm font-medium uppercase tracking-wider">Investimento</p>
                 <p className="text-4xl font-bold text-white mt-2">
+                  <s className="text-2xl font-semibold text-white/50 mr-2">{EVENTO.precoCheio}</s>
                   {EVENTO.preco} <span className="text-lg font-medium text-white/70">por pessoa</span>
+                </p>
+                <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#E8933D] px-4 py-1.5 text-sm font-bold text-white">
+                  <Tag className="w-4 h-4" aria-hidden="true" /> {EVENTO.cupom}
                 </p>
                 <p className="text-white/85 mt-3">{EVENTO.inclui.join(" · ")}</p>
               </div>
@@ -931,7 +945,7 @@ function Reserva() {
           {enviando ? <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Reservando…</> : <>Reservar minha vaga por {EVENTO.preco}<ArrowRight className="ml-2 h-5 w-5" /></>}
         </Button>
         <p className="text-xs text-[#3D3D3D]/60 text-center max-w-md">
-          Depois de reservar você recebe o código Pix com o valor preenchido. A vaga fica guardada por 24 horas até o comprovante chegar.
+          Depois de reservar você recebe o código Pix com o valor preenchido: {EVENTO.preco}, com o cupom JUVI já aplicado. A vaga fica guardada por 24 horas até o comprovante chegar.
         </p>
       </div>
     </form>
@@ -990,7 +1004,7 @@ function Pix({ reserva, nome }: { reserva: ReservaIceMind; nome: string }) {
                 {copiado === "chave" ? <><Check className="h-3.5 w-3.5" /> copiada</> : <><Copy className="h-3.5 w-3.5" /> copiar</>}
               </button>
             </p>
-            <p className="mt-1">O banco vai mostrar o recebedor <strong>{reserva.pix.titular}</strong> — é a CareFit. Valor: <strong>{valor}</strong>.</p>
+            <p className="mt-1">O banco vai mostrar o recebedor <strong>{reserva.pix.titular}</strong> — é a CareFit. Valor: <strong>{valor}</strong> ({EVENTO.cupom.toLowerCase()}).</p>
           </div>
         </li>
 
