@@ -7,8 +7,9 @@ import { PublicError } from './fortalecimento.mjs';
 export const ICE_MIND = {
   // Lista "Ice Mind Experience — 13/12/2026 — Inscrições" (pasta Marketing).
   lista: '1400420000017100',
-  // Turma reduzida a 5 em 10/12/2026 (pedido do Gustavo). Subir o número reabre vagas.
-  capacidade: 5,
+  // Reduzida a 5 em 10/12/2026 e reaberta para 10 em 11/12/2026 (pedidos do Gustavo).
+  // Subir o número reabre vagas.
+  capacidade: 10,
   // A reserva sem Pix guarda a vaga por 24 h. Depois disso ela deixa de contar e a
   // vaga volta para o site sozinha; a tarefa continua no ClickUp até alguém apagar.
   reservaValeMs: 24 * 3600 * 1000,

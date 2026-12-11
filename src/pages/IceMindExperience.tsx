@@ -22,15 +22,15 @@ const EVENTO = {
   data: new Date("2026-12-13T08:30:00-03:00"),
   dataUltima: new Date("2026-12-13T11:30:00-03:00"),
   dataLabel: "Domingo, 13 de dezembro de 2026",
-  chamadaDia: "Turma reduzida: só 5 vagas",
+  chamadaDia: "Turma única, 10 vagas",
   horario: "8h30 às 11h",
-  vagas: "Só 5 vagas",
+  vagas: "10 vagas",
   // Desde 11/12/2026 o cupom JUVI (de R$ 200 por R$ 165) vale para todo mundo e já vem
   // aplicado: a página mostra o valor cheio riscado e o Pix sai com R$ 165 (server/ice-mind.mjs).
   preco: "R$ 165",
   precoCheio: "R$ 200",
   cupom: "Cupom JUVI aplicado automaticamente",
-  capacidade: 5,
+  capacidade: 10,
   inclui: ["Café da manhã", "Vivência de 2 horas", "Imersão guiada: 2 minutos a 2 °C"],
 };
 
@@ -98,7 +98,7 @@ const IceMindExperience = () => {
   const eventDate = EVENTO.data;
   const turmaAberta = EVENTO.dataUltima.getTime() > Date.now();
 
-  // Selo do topo com a contagem real: "Só 5 vagas" enquanto ninguém reservou,
+  // Selo do topo com a contagem real: "10 vagas" enquanto ninguém reservou,
   // "Restam N vagas" depois da primeira reserva.
   const [vagasTopo, setVagasTopo] = useState<VagasIceMind | null>(null);
   useEffect(() => {
@@ -115,7 +115,7 @@ const IceMindExperience = () => {
 
   useSeo({
     titulo: "Ice Mind Experience — 13/12 na CareFit Run Base | Ribeirão Preto",
-    descricao: "Domingo 13/12, 8h30: café da manhã, respiração e meditação com Gustavo Rosa e Amália, e dois minutos a 2 °C na banheira de gelo. Só 5 vagas, R$ 165 com o cupom JUVI aplicado automaticamente, reserva pelo Pix.",
+    descricao: "Domingo 13/12, 8h30: café da manhã, respiração e meditação com Gustavo Rosa e Amália, e dois minutos a 2 °C na banheira de gelo. 10 vagas, R$ 165 com o cupom JUVI aplicado automaticamente, reserva pelo Pix.",
     caminho: "/ice-mind-experience",
     imagem: "https://www.carefitrunbase.com.br/og-ice-mind-v2.jpg",
   });
@@ -551,7 +551,7 @@ const IceMindExperience = () => {
                   ["Preciso digitar o cupom JUVI?", "Não. O cupom JUVI (de R$ 200 por R$ 165) já está aplicado automaticamente para todo mundo que reserva pela página: o Pix sai direto com R$ 165."],
                   ["Como funciona o pagamento?", "Você reserva a vaga aqui na página e recebe um código. A vaga fica guardada por 24 horas: nesse prazo você faz o Pix de R$ 165 para o CNPJ da CareFit (o código Pix já vem com o valor preenchido e o cupom JUVI aplicado) e manda o comprovante no nosso WhatsApp. A gente confirma por lá e envia as orientações do dia. Se o Pix não chegar em 24 horas, a vaga volta a ficar disponível."],
                   ["O que eu preciso levar no dia?", "Só uma troca de roupa seca. O restante a gente cuida: toalhas, estrutura, chás e um café da manhã especial para todos os participantes."],
-                  ["Qual é a política de cancelamento/reembolso?", "Como é um evento pequeno e exclusivo (até 5 participantes), conseguimos cancelar e reembolsar integralmente pedidos feitos com até 3 dias de antecedência. Com menos de 3 dias, não temos tempo hábil para repor a vaga — nesse caso, fazemos reembolso de 25% do valor."],
+                  ["Qual é a política de cancelamento/reembolso?", "Como é um evento pequeno e exclusivo (até 10 participantes), conseguimos cancelar e reembolsar integralmente pedidos feitos com até 3 dias de antecedência. Com menos de 3 dias, não temos tempo hábil para repor a vaga — nesse caso, fazemos reembolso de 25% do valor."],
                   ["Existem contraindicações médicas?", `Existem, sim, e a lista é objetiva. Não entra na água quem tem ${CONTRAINDICACOES.join(", ")}. Se for o seu caso, fale com a gente antes — você faz a aula inteira, sem a água. A triagem também acontece no dia, antes de qualquer pessoa entrar.`],
                   ["Por que 2 minutos a 2°C, e não 10 minutos numa água mais amena?", "Porque o objetivo aqui não é recuperação muscular. Se fosse, o protocolo seria outro: água entre 9°C e 12°C por 10 a 15 minutos. A gente quer o pico do estímulo, não o volume — e no gelo esse pico chega já no primeiro segundo. São protocolos diferentes porque são objetivos diferentes. E justamente por 2°C ser mais frio que a maioria dos protocolos estudados, triagem e supervisão aqui não são formalidade: ninguém entra sozinho, nunca."],
                 ].map(([pergunta, resposta], i, lista) => (
